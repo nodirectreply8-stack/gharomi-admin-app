@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717"><title>GHAROMI Admin Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f5f5f3;--ink:#171717;--muted:#777;--orange:#f5a623;--line:#e8e7e2;--green:#18794e;--red:#b54708}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:#171717;color:white;padding:18px 18px 22px;position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.3px}.logo{width:34px;height:34px;border-radius:10px;background:var(--orange);display:grid;place-items:center;color:#171717;font-weight:900}
+.sub{font-size:12px;color:#bbb;margin-top:4px}.wrap{max-width:760px;margin:auto;padding:16px}
+.banner{background:#fff4d8;border:1px solid #f0d99d;border-radius:14px;padding:12px 14px;font-size:12px;line-height:1.45;margin-bottom:14px}
+h1{font-size:24px;margin:8px 0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.panel,.order{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}.stat em{font-style:normal;color:var(--green);font-size:11px}
+.toolbar{display:flex;gap:8px;margin:16px 0 12px}.toolbar input{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:14px}.toolbar select{padding:10px;border:1px solid var(--line);border-radius:11px;background:white}
+.order{margin:10px 0;padding:0;overflow:hidden}.otop{display:flex;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}.name{font-weight:750}.muted{font-size:12px;color:var(--muted);margin-top:3px}.pill{font-size:10px;font-weight:800;border-radius:99px;padding:6px 9px;background:#fff1d6;color:#8a4b00;height:max-content}.pill.paid{background:#e6f4ec;color:var(--green)}.obody{padding:12px 14px;font-size:13px;line-height:1.55}.price{font-weight:800;font-size:17px}.actions{display:flex;gap:8px;padding:0 14px 14px}.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;background:#171717;color:white}.btn.light{background:#f0efeb;color:#222}.empty{text-align:center;color:var(--muted);padding:24px}
+nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom));font-size:11px;color:#666}
+footer{text-align:center;color:#888;font-size:11px;padding:20px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">G</div><div>gharomi<div class="sub">KITCHEN ESSENTIALS · OWNER APP</div></div></div></header>
+<main class="wrap">
+<div class="banner"><b>DEMO MODE — SAMPLE DATA ONLY</b><br>Ye orders sirf app ka preview dikhane ke liye hain. Real customer orders ya payment records nahi hain.</div>
+<h1>Dashboard</h1>
+<section class="stats">
+<div class="stat"><small>Total orders</small><strong id="total">6</strong><em>↑ Demo orders</em></div>
+<div class="stat"><small>Paid orders</small><strong id="paid">2</strong></div>
+<div class="stat"><small>Unpaid orders</small><strong id="unpaid">4</strong></div>
+<div class="stat"><small>Demo sales</small><strong id="sales">₹438</strong></div>
+</section>
+<div class="toolbar"><input id="search" placeholder="Search name, phone, order ID"><select id="filter"><option value="all">All</option><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
+<div id="orders"></div>
+<footer>GHAROMI ADMIN · DEMO BUILD 01</footer>
+</main>
+<nav><span>▦ Dashboard</span><span>▤ Orders</span><span>◉ Customers</span><span>⚙ Settings</span></nav>
+<script>
+const data=[
+{id:"GH1026",name:"Rahul Sharma",phone:"9876543210",qty:1,total:219,pay:"UNPAID",time:"Today · 4:18 PM",address:"House 24, Najafgarh, New Delhi – 110043"},
+{id:"GH1025",name:"Priya Verma",phone:"9811122233",qty:1,total:219,pay:"PAID",time:"Today · 3:42 PM",address:"Sector 12, Dwarka, New Delhi – 110075"},
+{id:"GH1024",name:"Aman Kumar",phone:"9899001122",qty:2,total:438,pay:"UNPAID",time:"Today · 1:16 PM",address:"Uttam Nagar, New Delhi – 110059"},
+{id:"GH1023",name:"Neha Singh",phone:"9910012345",qty:1,total:219,pay:"UNPAID",time:"Yesterday · 7:05 PM",address:"Janakpuri, New Delhi – 110058"},
+{id:"GH1022",name:"Vikas Yadav",phone:"9877012345",qty:1,total:219,pay:"PAID",time:"Yesterday · 5:30 PM",address:"Palam, New Delhi – 110045"},
+{id:"GH1021",name:"Sana Khan",phone:"9899112233",qty:1,total:219,pay:"UNPAID",time:"Yesterday · 2:10 PM",address:"Tilak Nagar, New Delhi – 110018"}
+];
+const el=id=>document.getElementById(id);
+function render(){let q=el('search').value.toLowerCase(),f=el('filter').value;let rows=data.filter(o=>(f==='all'||(f==='paid'?o.pay==='PAID':o.pay==='UNPAID'))&&[o.id,o.name,o.phone].join(' ').toLowerCase().includes(q));
+el('orders').innerHTML=rows.length?rows.map(o=>`<article class="order"><div class="otop"><div><div class="name">${o.name}</div><div class="muted">${o.id} · ${o.time}</div></div><span class="pill ${o.pay==='PAID'?'paid':''}">${o.pay}</span></div><div class="obody"><div class="price">₹${o.total}</div>Turbo Flex 360 × ${o.qty}<br><b>Phone:</b> ${o.phone}<br><b>Address:</b> ${o.address}</div><div class="actions"><button class="btn" onclick="contact('${o.phone}','${o.name}')">WhatsApp</button><button class="btn light" onclick="alert('Demo order ${o.id} — real status update is not connected.')">View order</button></div></article>`).join(''):'<div class="empty">No matching demo orders</div>'}
+function contact(phone,name){location.href='https://wa.me/91'+phone+'?text='+encodeURIComponent('Hello '+name+', GHAROMI se aapke order ke regarding contact kar rahe hain.')}
+el('search').addEventListener('input',render);el('filter').addEventListener('change',render);render();
+</script></body></html>
